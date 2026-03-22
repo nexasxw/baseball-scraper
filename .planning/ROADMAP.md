@@ -12,7 +12,7 @@ Build a repeatable pipeline that pulls six fixed Topps baseball checklist source
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Source Intake** - Resolve the six checklist sources and turn them into clean base-card records
+- [x] **Phase 1: Source Intake** - Resolve the six checklist sources and turn them into clean base-card records
 - [ ] **Phase 2: CSV Generation** - Expand base cards into the exact 15,150-row output and write the master CSV
 - [ ] **Phase 3: Validation** - Verify row counts, row expansion, and source drift handling
 
@@ -44,7 +44,7 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 02-01: Build the card-to-parallel expansion logic
+- [x] 02-01: Build the card-to-parallel expansion logic
 - [ ] 02-02: Write the CSV output layer with exact column ordering and constants
 - [ ] 02-03: Package the repeatable script and wire it to the repo output path
 
@@ -69,6 +69,6 @@ Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Source Intake | 0/3 | Not started | - |
-| 2. CSV Generation | 0/3 | Not started | - |
+| 1. Source Intake | 3/3 | Complete | 2026-03-22 |
+| 2. CSV Generation | 1/3 | In Progress|  |
 | 3. Validation | 0/2 | Not started | - |

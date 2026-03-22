@@ -15,13 +15,13 @@ Requirements for initial release. Each maps to roadmap phases.
 ### CSV Output
 
 - [ ] **CSV-01**: The script generates exactly one master CSV with exactly 15,150 rows
-- [ ] **CSV-02**: Each base card expands into exactly five rows with these parallel labels: Platinum 1/1, Printing Plate (Cyan) 1/1, Printing Plate (Magenta) 1/1, Printing Plate (Yellow) 1/1, and Printing Plate (Black) 1/1
+- [x] **CSV-02**: Each base card expands into exactly five rows with these parallel labels: Platinum 1/1, Printing Plate (Cyan) 1/1, Printing Plate (Magenta) 1/1, Printing Plate (Yellow) 1/1, and Printing Plate (Black) 1/1
 - [ ] **CSV-03**: Every row uses the exact 10 columns in the required order, with Sport = Baseball, Brand = Topps, Subset_Insert = Base, Status = Unsurfaced, and Cert_Number blank
 
 ### Data Quality
 
 - [ ] **DATA-01**: Player_Name values are cleaned of HTML entities and markup artifacts
-- [ ] **DATA-02**: Card_Number and Set_Name values preserve the source checklist identifiers needed to distinguish Base Set and Update Series cards
+- [x] **DATA-02**: Card_Number and Set_Name values preserve the source checklist identifiers needed to distinguish Base Set and Update Series cards
 
 ### Delivery
 
@@ -60,9 +60,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SRC-01 | Phase 1 | Pending |
 | SRC-02 | Phase 1 | Pending |
 | DATA-01 | Phase 1 | Pending |
-| DATA-02 | Phase 1 | Pending |
+| DATA-02 | Phase 1 | Complete |
 | CSV-01 | Phase 2 | Pending |
-| CSV-02 | Phase 2 | Pending |
+| CSV-02 | Phase 2 | Complete |
 | CSV-03 | Phase 2 | Pending |
 | TOOL-01 | Phase 2 | Pending |
 | TOOL-02 | Phase 2 | Pending |
