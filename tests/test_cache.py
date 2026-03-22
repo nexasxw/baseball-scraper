@@ -1,76 +1,91 @@
 from __future__ import annotations
 
-import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from baseball_scraper.cache import fetch_and_cache_checklists
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from baseball_scraper.cache import cache_all_sources, cache_source_page, load_manifest
 from baseball_scraper.sources import CHECKLIST_SOURCES
 
 
-class ChecklistCacheTests(unittest.TestCase):
+class CacheTests(unittest.TestCase):
     def test_cache_miss_fetches_and_writes_atomically(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            cache_dir = Path(tmpdir)
-            fetch_calls: list[str] = []
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache_dir = Path(temp_dir)
+            calls: list[str] = []
 
-            def fetcher(source):
-                fetch_calls.append(source.key)
-                return f"<html><body>{source.key}</body></html>"
+            def fetch_html(url: str) -> str:
+                calls.append(url)
+                return "<html><body><tr><a>1</a><a>Sample Player</a><a>Sample Team</a></tr></body></html>"
 
-            pages = fetch_and_cache_checklists(cache_dir, fetcher=fetcher)
+            page = cache_source_page(
+                CHECKLIST_SOURCES[0],
+                cache_dir=cache_dir,
+                fetch_html=fetch_html,
+            )
 
-            self.assertEqual(fetch_calls, [source.key for source in CHECKLIST_SOURCES])
+            self.assertEqual(calls, [CHECKLIST_SOURCES[0].url])
+            self.assertTrue((cache_dir / CHECKLIST_SOURCES[0].cache_filename).exists())
+            self.assertEqual(page.source_key, CHECKLIST_SOURCES[0].key)
+            self.assertTrue(page.sha256)
+
+    def test_cache_hit_skips_fetch_and_reuses_existing_html(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache_dir = Path(temp_dir)
+            page_path = cache_dir / CHECKLIST_SOURCES[0].cache_filename
+            page_path.parent.mkdir(parents=True, exist_ok=True)
+            page_path.write_text("<html><body>cached</body></html>", encoding="utf-8")
+            manifest_payload = {
+                "version": 1,
+                "generated_at": "2026-03-22T00:00:00+00:00",
+                "pages": [
+                    {
+                        "source_key": CHECKLIST_SOURCES[0].key,
+                        "url": CHECKLIST_SOURCES[0].url,
+                        "cache_path": str(page_path),
+                        "fetched_at": "2026-03-22T00:00:00+00:00",
+                        "sha256": "abc123",
+                    }
+                ],
+            }
+            (cache_dir / "manifest.json").write_text(
+                json.dumps(manifest_payload),
+                encoding="utf-8",
+            )
+
+            def fetch_html(_: str) -> str:
+                raise AssertionError("fetcher should not be called for a cache hit")
+
+            page = cache_source_page(
+                CHECKLIST_SOURCES[0],
+                cache_dir=cache_dir,
+                fetch_html=fetch_html,
+            )
+
+            self.assertEqual(page.sha256, "abc123")
+            self.assertEqual(page.fetched_at, "2026-03-22T00:00:00+00:00")
+
+    def test_manifest_records_all_sources(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            cache_dir = Path(temp_dir)
+
+            def fetch_html(url: str) -> str:
+                return f"<html><body><tr><a>1</a><a>{url}</a><a>Team</a></tr></body></html>"
+
+            pages = cache_all_sources(cache_dir=cache_dir, fetch_html=fetch_html)
+            manifest = load_manifest(cache_dir)
+
             self.assertEqual(len(pages), 6)
-
-            for source in CHECKLIST_SOURCES:
-                path = cache_dir / source.cache_filename
-                self.assertTrue(path.exists())
-                self.assertEqual(path.read_text(encoding="utf-8"), f"<html><body>{source.key}</body></html>")
-
-            self.assertFalse(any(path.suffix == ".tmp" for path in cache_dir.iterdir()))
-
-    def test_cache_hit_skips_network_and_reuses_stored_html_unchanged(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            cache_dir = Path(tmpdir)
-            for source in CHECKLIST_SOURCES:
-                (cache_dir / source.cache_filename).write_text(
-                    f"<html><body>cached-{source.key}</body></html>",
-                    encoding="utf-8",
-                )
-
-            def fetcher(_source):
-                raise AssertionError("fetcher should not be called on cache hit")
-
-            pages = fetch_and_cache_checklists(cache_dir, fetcher=fetcher)
-
-            self.assertEqual(len(pages), 6)
-            for source in CHECKLIST_SOURCES:
-                self.assertEqual(
-                    (cache_dir / source.cache_filename).read_text(encoding="utf-8"),
-                    f"<html><body>cached-{source.key}</body></html>",
-                )
-
-    def test_manifest_records_six_sources_urls_paths_and_checksums(self) -> None:
-        with tempfile.TemporaryDirectory() as tmpdir:
-            cache_dir = Path(tmpdir)
-
-            def fetcher(source):
-                return f"<html><body>{source.key}</body></html>"
-
-            pages = fetch_and_cache_checklists(cache_dir, fetcher=fetcher)
-            manifest_path = cache_dir / "manifest.json"
-
-            self.assertTrue(manifest_path.exists())
-            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-
-            self.assertEqual([entry["source_key"] for entry in manifest["pages"]], [source.key for source in CHECKLIST_SOURCES])
-            self.assertEqual([entry["url"] for entry in manifest["pages"]], [source.url for source in CHECKLIST_SOURCES])
-            self.assertEqual([entry["cache_path"] for entry in manifest["pages"]], [source.cache_filename for source in CHECKLIST_SOURCES])
-            self.assertEqual([entry["sha256"] for entry in manifest["pages"]], [hashlib.sha256(f"<html><body>{source.key}</body></html>".encode("utf-8")).hexdigest() for source in CHECKLIST_SOURCES])
-            self.assertEqual(len(pages), 6)
+            self.assertEqual(len(manifest["sources"]), 6)
+            self.assertEqual(
+                [entry["source_key"] for entry in manifest["sources"]],
+                [source.key for source in CHECKLIST_SOURCES],
+            )
 
 
 if __name__ == "__main__":

@@ -2,19 +2,25 @@ from __future__ import annotations
 
 import hashlib
 import json
-import tempfile
+import os
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable, Iterable
+from typing import Callable
 
 import requests
 
-from baseball_scraper.sources import CHECKLIST_SOURCES, ChecklistSource
+from .sources import CHECKLIST_SOURCES, ChecklistSource, cache_path
 
 DEFAULT_CACHE_DIR = Path("data/raw/checklists")
 MANIFEST_FILENAME = "manifest.json"
-USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/145.0.0.0 Safari/537.36"
+DEFAULT_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    ),
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -26,8 +32,12 @@ class CachedChecklistPage:
     sha256: str
 
 
-def _utc_now() -> str:
-    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+def manifest_path(cache_dir: Path = DEFAULT_CACHE_DIR) -> Path:
+    return cache_dir / MANIFEST_FILENAME
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
 def _sha256_text(text: str) -> str:
@@ -36,118 +46,95 @@ def _sha256_text(text: str) -> str:
 
 def _atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        "w",
-        encoding="utf-8",
-        delete=False,
-        dir=str(path.parent),
-        prefix=f"{path.name}.",
-        suffix=".tmp",
-    ) as handle:
-        handle.write(text)
-        tmp_path = Path(handle.name)
-    tmp_path.replace(path)
+    temp_path = path.with_suffix(path.suffix + ".tmp")
+    temp_path.write_text(text, encoding="utf-8")
+    os.replace(temp_path, path)
 
 
-def _load_manifest(manifest_path: Path) -> dict | None:
-    if not manifest_path.exists():
-        return None
-    return json.loads(manifest_path.read_text(encoding="utf-8"))
-
-
-def _write_manifest(manifest_path: Path, pages: list[CachedChecklistPage], generated_at: str) -> None:
-    payload = {
-        "generated_at": generated_at,
-        "pages": [asdict(page) for page in pages],
-    }
-    _atomic_write_text(manifest_path, json.dumps(payload, indent=2, sort_keys=False) + "\n")
-
-
-def _default_fetcher(source: ChecklistSource) -> str:
-    response = requests.get(source.url, headers={"User-Agent": USER_AGENT}, timeout=60)
+def _default_fetch_html(url: str) -> str:
+    response = requests.get(url, headers=DEFAULT_HEADERS, timeout=30)
     response.raise_for_status()
     return response.text
 
 
-def _manifest_pages(manifest: dict | None) -> list[CachedChecklistPage]:
-    if not manifest:
-        return []
-    pages = []
-    for entry in manifest.get("pages", []):
-        pages.append(
-            CachedChecklistPage(
+def load_manifest(cache_dir: Path = DEFAULT_CACHE_DIR) -> dict[str, object]:
+    path = manifest_path(cache_dir)
+    if not path.exists():
+        return {"version": 1, "generated_at": None, "sources": []}
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if "sources" not in manifest and "pages" in manifest:
+        manifest = {
+            "version": manifest.get("version", 1),
+            "generated_at": manifest.get("generated_at"),
+            "sources": manifest.get("pages", []),
+        }
+    return manifest
+
+
+def write_manifest(
+    pages: list[CachedChecklistPage],
+    cache_dir: Path = DEFAULT_CACHE_DIR,
+) -> None:
+    payload = {
+        "version": 1,
+        "generated_at": _utc_now_iso(),
+        "sources": [asdict(page) for page in pages],
+    }
+    _atomic_write_text(manifest_path(cache_dir), json.dumps(payload, indent=2, sort_keys=True))
+
+
+def cache_source_page(
+    source: ChecklistSource,
+    cache_dir: Path = DEFAULT_CACHE_DIR,
+    fetch_html: Callable[[str], str] | None = None,
+    force: bool = False,
+) -> CachedChecklistPage:
+    page_path = cache_path(cache_dir, source)
+    manifest = load_manifest(cache_dir)
+    existing_page = None
+    for entry in manifest.get("sources", []) or manifest.get("pages", []):
+        if entry.get("source_key") == source.key:
+            existing_page = CachedChecklistPage(
                 source_key=entry["source_key"],
                 url=entry["url"],
                 cache_path=entry["cache_path"],
                 fetched_at=entry["fetched_at"],
                 sha256=entry["sha256"],
             )
+            break
+
+    if page_path.exists() and not force:
+        if existing_page is not None:
+            return existing_page
+        content = page_path.read_text(encoding="utf-8")
+        return CachedChecklistPage(
+            source_key=source.key,
+            url=source.url,
+            cache_path=str(page_path),
+            fetched_at=_utc_now_iso(),
+            sha256=_sha256_text(content),
         )
-    return pages
+
+    fetcher = fetch_html or _default_fetch_html
+    content = fetcher(source.url)
+    _atomic_write_text(page_path, content)
+    return CachedChecklistPage(
+        source_key=source.key,
+        url=source.url,
+        cache_path=str(page_path),
+        fetched_at=_utc_now_iso(),
+        sha256=_sha256_text(content),
+    )
 
 
-def fetch_and_cache_checklists(
-    cache_dir: Path | str = DEFAULT_CACHE_DIR,
-    sources: Iterable[ChecklistSource] = CHECKLIST_SOURCES,
-    fetcher: Callable[[ChecklistSource], str] | None = None,
+def cache_all_sources(
+    cache_dir: Path = DEFAULT_CACHE_DIR,
+    fetch_html: Callable[[str], str] | None = None,
+    force: bool = False,
 ) -> list[CachedChecklistPage]:
-    cache_dir = Path(cache_dir)
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    manifest_path = cache_dir / MANIFEST_FILENAME
-    existing_manifest = _load_manifest(manifest_path)
-    existing_pages = {page.source_key: page for page in _manifest_pages(existing_manifest)}
-
-    fetch = fetcher or _default_fetcher
-    pages: list[CachedChecklistPage] = []
-    manifest_dirty = existing_manifest is None
-
-    for source in sources:
-        cache_path = cache_dir / source.cache_filename
-        if cache_path.exists():
-            html = cache_path.read_text(encoding="utf-8")
-            sha256 = _sha256_text(html)
-            existing = existing_pages.get(source.key)
-            if existing and existing.cache_path == source.cache_filename and existing.sha256 == sha256:
-                pages.append(existing)
-                continue
-
-            pages.append(
-                CachedChecklistPage(
-                    source_key=source.key,
-                    url=source.url,
-                    cache_path=source.cache_filename,
-                    fetched_at=(existing.fetched_at if existing else _utc_now()),
-                    sha256=sha256,
-                )
-            )
-            manifest_dirty = True
-            continue
-
-        html = fetch(source)
-        if isinstance(html, bytes):
-            html = html.decode("utf-8")
-        _atomic_write_text(cache_path, html)
-        pages.append(
-            CachedChecklistPage(
-                source_key=source.key,
-                url=source.url,
-                cache_path=source.cache_filename,
-                fetched_at=_utc_now(),
-                sha256=_sha256_text(html),
-            )
-        )
-        manifest_dirty = True
-
-    if existing_manifest:
-        expected = [asdict(page) for page in pages]
-        if existing_manifest.get("pages") != expected:
-            manifest_dirty = True
-        elif not manifest_dirty:
-            return pages
-
-    if manifest_dirty:
-        generated_at = existing_manifest.get("generated_at") if existing_manifest else _utc_now()
-        _write_manifest(manifest_path, pages, generated_at=generated_at)
-
+    pages = [
+        cache_source_page(source, cache_dir=cache_dir, fetch_html=fetch_html, force=force)
+        for source in CHECKLIST_SOURCES
+    ]
+    write_manifest(pages, cache_dir=cache_dir)
     return pages
-

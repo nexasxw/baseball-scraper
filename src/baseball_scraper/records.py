@@ -13,3 +13,14 @@ class ParsedBaseCardRecord:
     source_key: str
     source_url: str
 
+
+@dataclass(frozen=True, slots=True)
+class NormalizedBaseCardRecord:
+    set_name: str
+    season: int
+    series: str
+    card_number: str
+    player_name_raw: str
+    player_name: str
+    source_key: str
+    source_url: str

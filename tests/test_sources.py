@@ -1,7 +1,11 @@
 from __future__ import annotations
 
+import sys
 import unittest
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
 
 from baseball_scraper.sources import CHECKLIST_SOURCES, SOURCE_BY_KEY, cache_path
 
