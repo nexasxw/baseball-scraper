@@ -13,8 +13,8 @@ Build a repeatable pipeline that pulls six fixed Topps baseball checklist source
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Source Intake** - Resolve the six checklist sources and turn them into clean base-card records
-- [ ] **Phase 2: CSV Generation** - Expand base cards into the exact 15,150-row output and write the master CSV
-- [ ] **Phase 3: Validation** - Verify row counts, row expansion, and source drift handling
+- [x] **Phase 2: CSV Generation** - Expand base cards into the exact 15,150-row output and write the master CSV
+- [x] **Phase 3: Validation** - Verify row counts, row expansion, and source drift handling
 
 ## Phase Details
 
@@ -45,8 +45,8 @@ Plans:
 
 Plans:
 - [x] 02-01: Build the card-to-parallel expansion logic
-- [ ] 02-02: Write the CSV output layer with exact column ordering and constants
-- [ ] 02-03: Package the repeatable script and wire it to the repo output path
+- [x] 02-02: Write the CSV output layer with exact column ordering and constants
+- [x] 02-03: Package the repeatable script and wire it to the repo output path
 
 ### Phase 3: Validation
 **Goal**: Add hard checks so the pipeline verifies row counts, row expansion, and source drift before shipping.
@@ -59,8 +59,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 03-01: Add validation checks for row totals, parallel labels, and schema order
-- [ ] 03-02: Harden error handling for missing or changed source checklist structure
+- [x] 03-01: Add validation checks for row totals, parallel labels, and schema order
+- [x] 03-02: Harden error handling for missing or changed source checklist structure
 
 ## Progress
 
@@ -70,5 +70,5 @@ Phases execute in numeric order: 1 → 2 → 3
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Source Intake | 3/3 | Complete | 2026-03-22 |
-| 2. CSV Generation | 1/3 | In Progress|  |
-| 3. Validation | 0/2 | Not started | - |
+| 2. CSV Generation | 3/3 | Complete | 2026-03-22 |
+| 3. Validation | 2/2 | Complete | 2026-03-22 |

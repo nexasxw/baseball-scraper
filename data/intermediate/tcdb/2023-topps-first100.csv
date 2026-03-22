@@ -1,0 +1,101 @@
+card_no,subject,flags,team,row_type
+1,Juan Soto,,San Diego Padres,player
+2,Zach Thompson,,Pittsburgh Pirates,player
+3,Bryce Harper,,Philadelphia Phillies,player
+4,Yadier Molina,,St. Louis Cardinals,player
+5,Albert Pujols,,St. Louis Cardinals,player
+6,Paul Blackburn,,Oakland Athletics,player
+7,Bobby Witt Jr.,ASR,Kansas City Royals,player
+8,Sam Moll,RC,Oakland Athletics,player
+9,Scott Barlow,,Kansas City Royals,player
+10,Trevor Story,,Boston Red Sox,player
+11,Rafael Devers,,Boston Red Sox,player
+12,Jeffrey Springs,,Tampa Bay Rays,player
+13,Giovanny Gallegos,RC,St. Louis Cardinals,player
+14,Brandon Drury,,San Diego Padres,player
+15,Michael Grove,RC,Los Angeles Dodgers,player
+16,Nolan Gorman,RC,St. Louis Cardinals,player
+17,Shohei Ohtani,,Los Angeles Angels,player
+18,Tanner Scott,RC,Miami Marlins,player
+19,Joey Votto,,Cincinnati Reds,player
+20,Pete Alonso,,New York Mets,player
+21,Max Scherzer,,New York Mets,player
+22,Clayton Kershaw,,Los Angeles Dodgers,player
+23,Fernando Tatis Jr.,,San Diego Padres,player
+24,Miguel Cabrera,,Detroit Tigers,player
+25,Byron Buxton,,Minnesota Twins,player
+26,Trent Grisham,,San Diego Padres,player
+27,Mike Trout,,Los Angeles Angels,player
+28,Corey Knebel,,Philadelphia Phillies,player
+29,Trevor Rogers,,Miami Marlins,player
+30,Kenley Jansen,,Atlanta Braves,player
+31,Riley Greene,RC,Detroit Tigers,player
+32,Jordan Montgomery,,St. Louis Cardinals,player
+33,Kyle Farmer,,Cincinnati Reds,player
+34,Zack Thompson,RC,St. Louis Cardinals,player
+35,CJ Abrams,FS,Washington Nationals,player
+36,Brandon Lowe,,Tampa Bay Rays,player
+37,Josh Smith,RC,Texas Rangers,player
+38,Jorge Mateo,,Baltimore Orioles,player
+39,Adam Wainwright,,St. Louis Cardinals,player
+40,Keegan Thompson,,Chicago Cubs,player
+41,Brian Serven,RC,Colorado Rockies,player
+42,Franchy Cordero,,Boston Red Sox,player
+43,NL AVG Leaders (Jeff McNeil / Freddie Freeman / Paul Goldschmidt),LL,New York Mets / Los Angeles Dodgers / St. Louis Cardinals,leaders
+44,Jesus Sanchez,,Miami Marlins,player
+45,Gerrit Cole,,New York Yankees,player
+46,Jorge Alfaro,,San Diego Padres,player
+47,Ryan Mountcastle,,Baltimore Orioles,player
+48,Jacob deGrom,,New York Mets,player
+49,Mitch Haniger,,Seattle Mariners,player
+50,Mookie Betts,,Los Angeles Dodgers,player
+51,Chas McCormick,,Houston Astros,player
+52,Matthew Liberatore,RC,St. Louis Cardinals,player
+53,Dylan Cease,,Chicago White Sox,player
+54,Marcus Stroman,,Chicago Cubs,player
+55,Cristian Javier,,Houston Astros,player
+56,Jermaine Palacios,RC,Minnesota Twins,player
+57,Ha-Seong Kim,,San Diego Padres,player
+58,Iván Herrera,RC,St. Louis Cardinals,player
+59,Eduardo Rodriguez,,Detroit Tigers,player
+60,Josh Rojas,,Arizona Diamondbacks,player
+61,Tyrone Taylor,,Milwaukee Brewers,player
+62,Aaron Judge,,New York Yankees,player
+63,C.J. Cron,,Colorado Rockies,player
+64,Josh Donaldson,,New York Yankees,player
+65,Triston McKenzie,,Cleveland Guardians,player
+66,Brandon Crawford,,San Francisco Giants,player
+67,Travis Swaggerty,RC,Pittsburgh Pirates,player
+68,William Contreras,,Atlanta Braves,player
+69,Caleb Kilian,RC,Chicago Cubs,player
+70,Darin Ruf,,New York Mets,player
+71,Merrill Kelly,,Arizona Diamondbacks,player
+72,Jon Berti,,Miami Marlins,player
+73,Jon Gray,,Texas Rangers,player
+74,Tarik Skubal,,Detroit Tigers,player
+75,JT Brubaker,,Pittsburgh Pirates,player
+76,Josh Winckowski,RC,Boston Red Sox,player
+77,Kyle Bradish,,Baltimore Orioles,player
+78,Sonny Gray,,Minnesota Twins,player
+79,Tyler O'Neill,,St. Louis Cardinals,player
+80,Tanner Rainey,,Washington Nationals,player
+81,Ozzie Albies,,Atlanta Braves,player
+82,AL Wins Leaders (Justin Verlander / Framber Valdez / Alek Manoah),LL,Houston Astros / Toronto Blue Jays,leaders
+83,Tylor Megill,,New York Mets,player
+84,Toronto Blue Jays,TC,Toronto Blue Jays,team_card
+85,Max Stassi,,Los Angeles Angels,player
+86,Gregory Soto,,Detroit Tigers,player
+87,Ethan Small,RC,Milwaukee Brewers,player
+88,Luis Robert,,Chicago White Sox,player
+89,Brett Baty,RC,New York Mets,player
+90,Korey Lee,RC,Houston Astros,player
+91,Josh Naylor,,Cleveland Guardians,player
+92,Triston Casas,RC,Boston Red Sox,player
+93,Los Angeles Angels,TC,Los Angeles Angels,team_card
+94,Oswald Peraza,RC,New York Yankees,player
+95,Jonah Bride,RC,Oakland Athletics,player
+96,Kyle Gibson,,Philadelphia Phillies,player
+97,Brandon Hughes,RC,Chicago Cubs,player
+98,Mike Yastrzemski,,San Francisco Giants,player
+99,Antonio Senzatela,,Colorado Rockies,player
+100,Paul Goldschmidt,,St. Louis Cardinals,player

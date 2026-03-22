@@ -1,0 +1,26 @@
+{
+  "source_url": "https://www.tcdb.com/Checklist.cfm/sid/299305/2023-Topps",
+  "page_title": "2023 Topps Baseball Checklist",
+  "artifact": "data/intermediate/tcdb/2023-topps-first100.csv",
+  "row_count": 100,
+  "extraction_window": {
+    "start_line": 89,
+    "end_line": 188
+  },
+  "schema": [
+    "card_no",
+    "subject",
+    "flags",
+    "team",
+    "row_type"
+  ],
+  "access_notes": {
+    "direct_http": {
+      "status": 403,
+      "body_prefix": "Just a moment..."
+    },
+    "web_tool": "Successful; rendered the checklist rows directly from the page and exposed rows 1-100 as line text.",
+    "playwright_browser": "Attempted, but the shared mcp-chrome profile was already in use in this environment."
+  },
+  "repeatable_route": "Use the browser-backed web.open path for the TCDB checklist URL, then capture the row block and map card number, subject, flags, and team into CSV."
+}

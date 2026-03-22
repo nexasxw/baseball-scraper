@@ -13,6 +13,7 @@ from baseball_scraper.parser import (  # noqa: E402
     load_parsed_records_from_cache,
     write_parsed_jsonl,
 )
+from baseball_scraper.csv_writer import load_normalized_records, write_master_csv  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -28,6 +29,7 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         default=Path("data/intermediate/base_cards.jsonl"),
     )
+    parser.add_argument("--master-output", type=Path, default=Path("data/master.csv"))
     return parser.parse_args()
 
 
@@ -38,9 +40,12 @@ def main() -> int:
 
     normalized_records = normalize_records(parsed_records)
     write_normalized_jsonl(normalized_records, args.output)
+    normalized_for_csv = load_normalized_records(args.output)
+    written_rows = write_master_csv(normalized_for_csv, args.master_output)
 
     print(f"wrote {len(parsed_records)} parsed base-card rows")
     print(f"wrote {len(normalized_records)} normalized base-card rows")
+    print(f"wrote {written_rows} master CSV rows")
     return 0
 
 

@@ -12,16 +12,16 @@ Produce an accurate, deterministic 15,150-row CSV from the six specified checkli
 
 ### Validated
 
-(None yet — ship to validate)
+- [x] Scrape or read the six specified base checklist pages for the 2022, 2023, and 2024 Topps Baseball Base Set and Update Series releases
+- [x] Extract the card number and player name for every one of the 3,030 base cards
+- [x] Generate exactly five rows per base card for a final output of exactly 15,150 rows
+- [x] Preserve the exact 10-column CSV schema and exact constant field values required by the job
+- [x] Provide a repeatable script in the repo that can regenerate the CSV
+- [x] Clean player names so HTML entities and markup artifacts do not leak into the output
 
 ### Active
 
-- [ ] Scrape or read the six specified base checklist pages for the 2022, 2023, and 2024 Topps Baseball Base Set and Update Series releases
-- [ ] Extract the card number and player name for every one of the 3,030 base cards
-- [ ] Generate exactly five rows per base card for a final output of exactly 15,150 rows
-- [ ] Preserve the exact 10-column CSV schema and exact constant field values required by the job
-- [ ] Provide a repeatable script in the repo that can regenerate the CSV
-- [ ] Clean player names so HTML entities and markup artifacts do not leak into the output
+(None)
 
 ### Out of Scope
 
@@ -48,9 +48,11 @@ The source data comes from six fixed baseball checklist pages on TradingCardDB.c
 
 | Decision | Rationale | Outcome |
 |----------|-----------|---------|
-| Build a repeatable scraper/formatter script plus the master CSV | The user asked for both a deliverable file and something that can regenerate it | — Pending |
-| Limit scope to the six exact checklist releases provided | Keeps the project aligned to the job spec and prevents scope creep | — Pending |
-| Fetch checklist pages directly and cache raw source HTML for reruns | Keeps the pipeline deterministic while still reproducible | — Pending |
+| Build a repeatable scraper/formatter script plus the master CSV | The user asked for both a deliverable file and something that can regenerate it | Complete |
+| Limit scope to the six exact checklist releases provided | Keeps the project aligned to the job spec and prevents scope creep | Complete |
+| Fetch checklist pages directly and cache raw source HTML for reruns | Keeps the pipeline deterministic while still reproducible | Complete |
+| Preserve an explicit CSV writer contract and atomic master-file emission | Prevents schema drift and partial writes | Complete |
+| Reject malformed normalized input and count drift before shipping | Makes the build repeatable and safe to rerun | Complete |
 
 ## Evolution
 
