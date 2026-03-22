@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Iterable
 
 from baseball_scraper.normalize import NormalizedBaseCardRecord
 
@@ -45,4 +46,16 @@ def expand_base_card_record(record: NormalizedBaseCardRecord) -> list[ExpandedBa
     ]
 
 
-__all__ = ["ExpandedBaseCardRow", "PARALLEL_LABELS", "expand_base_card_record"]
+def expand_base_card_records(records: Iterable[NormalizedBaseCardRecord]) -> list[ExpandedBaseCardRow]:
+    expanded_rows: list[ExpandedBaseCardRow] = []
+    for record in records:
+        expanded_rows.extend(expand_base_card_record(record))
+    return expanded_rows
+
+
+__all__ = [
+    "ExpandedBaseCardRow",
+    "PARALLEL_LABELS",
+    "expand_base_card_record",
+    "expand_base_card_records",
+]

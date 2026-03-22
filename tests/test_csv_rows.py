@@ -6,6 +6,7 @@ from baseball_scraper.csv_rows import (
     PARALLEL_LABELS,
     ExpandedBaseCardRow,
     expand_base_card_record,
+    expand_base_card_records,
 )
 from baseball_scraper.normalize import NormalizedBaseCardRecord
 
@@ -46,6 +47,44 @@ class CsvRowExpansionTests(unittest.TestCase):
             self.assertEqual(row.player_name, self.record.player_name)
             self.assertEqual(row.source_key, self.record.source_key)
             self.assertEqual(row.source_url, self.record.source_url)
+
+    def test_batch_expansion_preserves_stream_order(self) -> None:
+        second = NormalizedBaseCardRecord(
+            set_name="2024 Topps Update Series",
+            season=2024,
+            series="Update Series",
+            card_number="U-1",
+            player_name_raw="Mookie Betts",
+            player_name="Mookie Betts",
+            source_key="2024_topps_update",
+            source_url="https://example.com/2024_topps_update",
+        )
+
+        rows = expand_base_card_records([self.record, second])
+
+        self.assertEqual(len(rows), 10)
+        self.assertEqual(
+            [row.card_number for row in rows],
+            [
+                "123",
+                "123",
+                "123",
+                "123",
+                "123",
+                "U-1",
+                "U-1",
+                "U-1",
+                "U-1",
+                "U-1",
+            ],
+        )
+        self.assertEqual(
+            [row.parallel_label for row in rows],
+            list(PARALLEL_LABELS) + list(PARALLEL_LABELS),
+        )
+
+    def test_batch_expansion_handles_empty_input(self) -> None:
+        self.assertEqual(expand_base_card_records([]), [])
 
 if __name__ == "__main__":
     unittest.main()
