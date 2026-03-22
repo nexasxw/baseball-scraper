@@ -1,0 +1,47 @@
+{
+  "generated_at": "2026-03-22T01:18:11.001848Z",
+  "pages": [
+    {
+      "source_key": "2022_topps",
+      "url": "https://baseballcardpedia.com/index.php/2022_Topps",
+      "cache_path": "2022_topps.html",
+      "fetched_at": "2026-03-22T01:18:00.826608Z",
+      "sha256": "d0ffa8cb274caf1c076a6b55ab329de3cc0a35d348acab305591dadaaae4dddb"
+    },
+    {
+      "source_key": "2022_topps_update",
+      "url": "https://baseballcardpedia.com/index.php/2022_Topps_Update",
+      "cache_path": "2022_topps_update.html",
+      "fetched_at": "2026-03-22T01:18:02.678927Z",
+      "sha256": "9bf1c02b418a4562af3578c788ed693e2189669ab9df3a72647c92c877b669af"
+    },
+    {
+      "source_key": "2023_topps",
+      "url": "https://baseballcardpedia.com/index.php/2023_Topps",
+      "cache_path": "2023_topps.html",
+      "fetched_at": "2026-03-22T01:18:04.775252Z",
+      "sha256": "fda0ad8500d45a358d1c8bb1c5f76aa391af9a503a349e68b54160dff9a2f083"
+    },
+    {
+      "source_key": "2023_topps_update",
+      "url": "https://baseballcardpedia.com/index.php/2023_Topps_Update",
+      "cache_path": "2023_topps_update.html",
+      "fetched_at": "2026-03-22T01:18:06.804979Z",
+      "sha256": "1832bdba590922d0ddec5f579b679991c88b2009def56714fe16f6384af2ddb3"
+    },
+    {
+      "source_key": "2024_topps",
+      "url": "https://baseballcardpedia.com/index.php/2024_Topps",
+      "cache_path": "2024_topps.html",
+      "fetched_at": "2026-03-22T01:18:08.946554Z",
+      "sha256": "64b0c3696c59ea2a2e84a6fdb004c150977548ea127e96b7db8308a9be7eb215"
+    },
+    {
+      "source_key": "2024_topps_update",
+      "url": "https://baseballcardpedia.com/index.php/2024_Topps_Update",
+      "cache_path": "2024_topps_update.html",
+      "fetched_at": "2026-03-22T01:18:11.000926Z",
+      "sha256": "8f1aeebee138f9a36873019ae8233cd7af3618f7c4333a30e9b3656d8816239e"
+    }
+  ]
+}
